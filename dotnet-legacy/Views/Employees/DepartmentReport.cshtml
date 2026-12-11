@@ -1,0 +1,110 @@
+@model IEnumerable<Employee_Payroll.Models.DepartmentPayrollReportViewModel>
+
+@{
+    ViewData["Title"] = "Department Analysis Report";
+    var grandHeadcount = ViewBag.GrandEmployeeCount ?? 0;
+    var grandPayroll = ViewBag.GrandTotalPayroll ?? 0m;
+    var grandAverage = ViewBag.OverallAverageSalary ?? 0m;
+    var grandAllowances = ViewBag.TotalAllowances ?? 0m;
+    var grandDeductions = ViewBag.TotalDeductions ?? 0m;
+}
+
+<div class="row align-items-center mb-3">
+    <div class="col-md-8">
+        <h3 class="mb-1">Department-wise Payroll Analysis Report</h3>
+    </div>
+    <div class="col-md-4 text-md-right mt-2 mt-md-0">
+        <a asp-action="Index" class="btn btn-secondary">Back to Directory</a>
+    </div>
+</div>
+
+<div class="row mb-3">
+    <div class="col-sm-6 col-md-3 mb-2">
+        <div class="card p-3">
+            <div class="text-muted small">Departments</div>
+            <h4 class="mb-0">@Model.Count()</h4>
+        </div>
+    </div>
+    <div class="col-sm-6 col-md-3 mb-2">
+        <div class="card p-3">
+            <div class="text-muted small">Total Employees</div>
+            <h4 class="mb-0">@grandHeadcount</h4>
+        </div>
+    </div>
+    <div class="col-sm-6 col-md-3 mb-2">
+        <div class="card p-3">
+            <div class="text-muted small">Total Net Payroll</div>
+            <h4 class="mb-0">₹@grandPayroll.ToString("N2")</h4>
+        </div>
+    </div>
+    <div class="col-sm-6 col-md-3 mb-2">
+        <div class="card p-3">
+            <div class="text-muted small">Average Net Salary</div>
+            <h4 class="mb-0">₹@grandAverage.ToString("N2")</h4>
+        </div>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header bg-light">
+        <strong>Department Breakdown</strong>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-bordered mb-0">
+            <thead>
+                <tr>
+                    <th>Department</th>
+                    <th class="text-center">Count</th>
+                    <th class="text-right">Total Basic</th>
+                    <th class="text-right">Total Allowances</th>
+                    <th class="text-right">Total Deductions</th>
+                    <th class="text-right">Total Net Payroll</th>
+                    <th class="text-right">Average Salary</th>
+                    <th class="text-right">Min Salary</th>
+                    <th class="text-right">Max Salary</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Any())
+                {
+                    foreach (var dept in Model)
+                    {
+                        <tr>
+                            <td><strong>@dept.Department</strong></td>
+                            <td class="text-center">@dept.EmployeeCount</td>
+                            <td class="text-right">₹@dept.TotalBasicSalary.ToString("N2")</td>
+                            <td class="text-right">₹@dept.TotalAllowances.ToString("N2")</td>
+                            <td class="text-right">₹@dept.TotalDeductions.ToString("N2")</td>
+                            <td class="text-right font-weight-bold">₹@dept.TotalNetSalary.ToString("N2")</td>
+                            <td class="text-right">₹@dept.AverageNetSalary.ToString("N2")</td>
+                            <td class="text-right">₹@dept.MinSalary.ToString("N2")</td>
+                            <td class="text-right">₹@dept.MaxSalary.ToString("N2")</td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="9" class="text-center py-3 text-muted">No data available.</td>
+                    </tr>
+                }
+            </tbody>
+            @if (Model.Any())
+            {
+                <tfoot class="font-weight-bold">
+                    <tr>
+                        <td>Total</td>
+                        <td class="text-center">@grandHeadcount</td>
+                        <td class="text-right">₹@Model.Sum(x => x.TotalBasicSalary).ToString("N2")</td>
+                        <td class="text-right">₹@grandAllowances.ToString("N2")</td>
+                        <td class="text-right">₹@grandDeductions.ToString("N2")</td>
+                        <td class="text-right font-weight-bold">₹@grandPayroll.ToString("N2")</td>
+                        <td class="text-right">₹@grandAverage.ToString("N2")</td>
+                        <td class="text-right">₹@Model.Min(x => x.MinSalary).ToString("N2")</td>
+                        <td class="text-right">₹@Model.Max(x => x.MaxSalary).ToString("N2")</td>
+                    </tr>
+                </tfoot>
+            }
+        </table>
+    </div>
+</div>

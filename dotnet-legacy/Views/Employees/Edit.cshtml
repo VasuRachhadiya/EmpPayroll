@@ -1,0 +1,111 @@
+@model Employee_Payroll.Models.Employee
+
+@{
+    ViewData["Title"] = "Edit Employee";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h3>Edit Employee</h3>
+            <a asp-action="Index" class="btn btn-secondary">Back to Directory</a>
+        </div>
+
+        <div class="card">
+            <div class="card-header bg-light">
+                <strong>Employee & Salary Information</strong>
+            </div>
+            <div class="card-body">
+                <form asp-action="Edit" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="Id" />
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                    <div class="form-row">
+                        <div class="form-group col-md-6">
+                            <label asp-for="FullName">Full Name</label>
+                            <input asp-for="FullName" class="form-control" placeholder="Enter full name" />
+                            <span asp-validation-for="FullName" class="text-danger small"></span>
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label asp-for="Email">Email Address</label>
+                            <input asp-for="Email" class="form-control" type="email" placeholder="Enter email" />
+                            <span asp-validation-for="Email" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group col-md-6">
+                            <label asp-for="Department">Department</label>
+                            <select asp-for="Department" class="form-control" asp-items="ViewBag.DepartmentList">
+                                <option value="">-- Select Department --</option>
+                            </select>
+                            <span asp-validation-for="Department" class="text-danger small"></span>
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label asp-for="Designation">Designation</label>
+                            <input asp-for="Designation" class="form-control" placeholder="Enter job title" />
+                            <span asp-validation-for="Designation" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <hr />
+                    <h6 class="font-weight-bold mb-3">Salary Structure</h6>
+
+                    <div class="form-row">
+                        <div class="form-group col-md-4">
+                            <label asp-for="BasicSalary">Basic Salary (₹)</label>
+                            <input asp-for="BasicSalary" class="form-control salary-calc" id="basicSalaryInput" />
+                            <span asp-validation-for="BasicSalary" class="text-danger small"></span>
+                        </div>
+                        <div class="form-group col-md-4">
+                            <label asp-for="Allowances">Allowances (₹)</label>
+                            <input asp-for="Allowances" class="form-control salary-calc" id="allowancesInput" />
+                            <span asp-validation-for="Allowances" class="text-danger small"></span>
+                        </div>
+                        <div class="form-group col-md-4">
+                            <label asp-for="Deductions">Deductions (₹)</label>
+                            <input asp-for="Deductions" class="form-control salary-calc" id="deductionsInput" />
+                            <span asp-validation-for="Deductions" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="p-3 bg-light rounded border mb-3">
+                        <span class="text-muted small">Estimated Net Monthly Salary:</span>
+                        <strong class="ml-2 h5" id="netSalaryDisplay">₹0.00</strong>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="JoiningDate">Joining Date</label>
+                        <input asp-for="JoiningDate" class="form-control" type="date" />
+                        <span asp-validation-for="JoiningDate" class="text-danger small"></span>
+                    </div>
+
+                    <div class="text-right">
+                        <a asp-action="Index" class="btn btn-secondary mr-2">Cancel</a>
+                        <button type="submit" class="btn btn-primary">Save Changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        function updateNetSalary() {
+            var basic = parseFloat(document.getElementById('basicSalaryInput').value) || 0;
+            var allowances = parseFloat(document.getElementById('allowancesInput').value) || 0;
+            var deductions = parseFloat(document.getElementById('deductionsInput').value) || 0;
+            var net = basic + allowances - deductions;
+            document.getElementById('netSalaryDisplay').innerText = '₹' + net.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        document.querySelectorAll('.salary-calc').forEach(function(el) {
+            el.addEventListener('input', updateNetSalary);
+        });
+
+        updateNetSalary();
+    </script>
+}

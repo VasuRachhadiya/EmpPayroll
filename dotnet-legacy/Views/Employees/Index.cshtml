@@ -1,0 +1,130 @@
+@model IEnumerable<Employee_Payroll.Models.Employee>
+
+@{
+    ViewData["Title"] = "Employee Directory";
+    var totalEmployees = Model.Count();
+    var totalNetPayroll = Model.Sum(e => e.NetSalary);
+    var avgSalary = totalEmployees > 0 ? Model.Average(e => e.NetSalary) : 0;
+}
+
+<div class="row align-items-center mb-3">
+    <div class="col-md-6">
+        <h3 class="mb-1">Employee Directory</h3>
+    </div>
+    <div class="col-md-6 text-md-right mt-2 mt-md-0">
+        <a asp-action="Onboard" class="btn btn-primary mr-2">Onboard New Employee</a>
+        <a asp-action="DepartmentReport" class="btn btn-info">Department Analysis Report</a>
+    </div>
+</div>
+
+<div class="row mb-3">
+    <div class="col-md-4 mb-2">
+        <div class="card p-3">
+            <div class="text-muted small">Total Employees</div>
+            <h4 class="mb-0">@totalEmployees</h4>
+        </div>
+    </div>
+    <div class="col-md-4 mb-2">
+        <div class="card p-3">
+            <div class="text-muted small">Total Net Payroll</div>
+            <h4 class="mb-0">₹@totalNetPayroll.ToString("N2")</h4>
+        </div>
+    </div>
+    <div class="col-md-4 mb-2">
+        <div class="card p-3">
+            <div class="text-muted small">Average Net Salary</div>
+            <h4 class="mb-0">₹@avgSalary.ToString("N2")</h4>
+        </div>
+    </div>
+</div>
+
+<div class="card p-3 mb-3">
+    <form asp-action="Index" method="get" class="form-row align-items-center">
+        <div class="col-md-5 my-1">
+            <input type="text" name="searchString" value="@ViewBag.CurrentSearch" class="form-control form-control-sm" placeholder="Search by name or designation..." />
+        </div>
+        <div class="col-md-4 my-1">
+            <select name="departmentFilter" class="form-control form-control-sm">
+                <option value="">-- All Departments --</option>
+                @if (ViewBag.DepartmentList != null)
+                {
+                    foreach (var dept in (List<string>)ViewBag.DepartmentList)
+                    {
+                        if (ViewBag.CurrentDepartment == dept)
+                        {
+                            <option value="@dept" selected="selected">@dept</option>
+                        }
+                        else
+                        {
+                            <option value="@dept">@dept</option>
+                        }
+                    }
+                }
+            </select>
+        </div>
+        <div class="col-md-3 my-1">
+            <button type="submit" class="btn btn-primary btn-sm mr-1">Filter</button>
+            <a asp-action="Index" class="btn btn-secondary btn-sm">Reset</a>
+        </div>
+    </form>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header bg-light py-2">
+        <strong>Employee List (@totalEmployees records)</strong>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-bordered mb-0">
+            <thead>
+                <tr>
+                    <th style="width: 55px;" class="text-center">ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Department</th>
+                    <th>Designation</th>
+                    <th class="text-right">Basic Salary</th>
+                    <th class="text-right">Allowances</th>
+                    <th class="text-right">Deductions</th>
+                    <th class="text-right">Net Salary</th>
+                    <th class="text-center" style="width: 220px; white-space: nowrap;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Any())
+                {
+                    int displayId = 1;
+                    foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="text-center font-weight-bold">@(displayId++)</td>
+                            <td><strong>@item.FullName</strong></td>
+                            <td>@item.Email</td>
+                            <td>@item.Department</td>
+                            <td>@item.Designation</td>
+                            <td class="text-right">₹@item.BasicSalary.ToString("N2")</td>
+                            <td class="text-right">₹@item.Allowances.ToString("N2")</td>
+                            <td class="text-right">₹@item.Deductions.ToString("N2")</td>
+                            <td class="text-right font-weight-bold">₹@item.NetSalary.ToString("N2")</td>
+                            <td class="text-center" style="white-space: nowrap;">
+                                <div class="d-inline-flex align-items-center" style="gap: 5px;">
+                                    <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-info btn-sm px-2 py-1 text-white">Details</a>
+                                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-primary btn-sm px-2 py-1">Edit</a>
+                                    <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline m-0 p-0" onsubmit="return confirm('Delete employee @item.FullName?');">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-danger btn-sm px-2 py-1">Delete</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="10" class="text-center py-3 text-muted">No records found.</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
