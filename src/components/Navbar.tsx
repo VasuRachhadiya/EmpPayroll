@@ -37,7 +37,10 @@ export function Navbar() {
           </div>
         </Link>
 
-        <nav className="flex items-center gap-1 sm:gap-1.5">
+        <nav
+          aria-label="Primary navigation"
+          className="flex items-center gap-1 sm:gap-1.5"
+        >
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const isActive =

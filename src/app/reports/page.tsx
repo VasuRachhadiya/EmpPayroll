@@ -15,6 +15,7 @@ import {
   calculateNetSalary,
   DepartmentPayrollReport,
   formatINR,
+  sanitizeCsvCell,
 } from "@/types/payroll";
 import { DepartmentBadge } from "@/components/DepartmentBadge";
 
@@ -89,7 +90,7 @@ export default function DepartmentReportPage() {
       "Max Net Salary (INR)",
     ];
     const rows = report.map((r) => [
-      `"${r.department}"`,
+      sanitizeCsvCell(r.department),
       r.employeeCount,
       r.totalBasicSalary.toFixed(2),
       r.totalAllowances.toFixed(2),

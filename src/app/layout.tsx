@@ -41,7 +41,10 @@ export default function RootLayout({
                 &copy; {new Date().getFullYear()} EmpPayroll &middot; Employee
                 Payroll Management System
               </span>
-              <span>All compensation figures displayed in INR (&#8377;)</span>
+              <span>
+                All compensation figures in INR (&#8377;) &middot; Demo mode:
+                data stored locally in your browser
+              </span>
             </div>
           </footer>
         </PayrollProvider>

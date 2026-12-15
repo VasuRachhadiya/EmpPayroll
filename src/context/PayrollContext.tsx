@@ -7,7 +7,7 @@ import React, {
   useEffect,
   useState,
 } from "react";
-import { Employee, EmployeeInput } from "@/types/payroll";
+import { Employee, EmployeeInput, isValidEmployee } from "@/types/payroll";
 import { SEED_EMPLOYEES } from "@/data/seedEmployees";
 
 const STORAGE_KEY = "emp_payroll_employees_v1";
@@ -34,7 +34,10 @@ export function PayrollProvider({ children }: { children: React.ReactNode }) {
       if (raw) {
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed)) {
-          setEmployees(parsed);
+          const valid = parsed.filter(isValidEmployee);
+          if (valid.length > 0 || parsed.length === 0) {
+            setEmployees(valid);
+          }
         }
       }
     } catch {

@@ -89,7 +89,10 @@ export function EmployeeForm({
 
     if (!email.trim()) {
       nextErrors.email = "Email address is required.";
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+    } else if (
+      email.trim().length > 254 ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
+    ) {
       nextErrors.email = "Invalid email address format.";
     }
 
@@ -128,8 +131,8 @@ export function EmployeeForm({
       nextErrors.deductions = "Deductions must be between ₹0 and ₹10,00,000.";
     }
 
-    if (!joiningDate) {
-      nextErrors.joiningDate = "Joining date is required.";
+    if (!joiningDate || !/^\d{4}-\d{2}-\d{2}$/.test(joiningDate)) {
+      nextErrors.joiningDate = "Valid joining date is required.";
     }
 
     setErrors(nextErrors);
@@ -185,52 +188,73 @@ export function EmployeeForm({
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1.5">
+                <label
+                  htmlFor="emp-fullName"
+                  className="block text-sm font-medium text-slate-700 mb-1.5"
+                >
                   Full Name *
                 </label>
                 <div className="relative">
                   <User className="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
+                    id="emp-fullName"
                     type="text"
+                    maxLength={100}
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder="e.g. Aarav Sharma"
+                    aria-invalid={Boolean(errors.fullName)}
                     className="w-full pl-9 pr-3 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
                   />
                 </div>
                 {errors.fullName && (
-                  <p className="text-xs text-rose-600 mt-1">{errors.fullName}</p>
+                  <p role="alert" className="text-xs text-rose-600 mt-1">
+                    {errors.fullName}
+                  </p>
                 )}
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1.5">
+                <label
+                  htmlFor="emp-email"
+                  className="block text-sm font-medium text-slate-700 mb-1.5"
+                >
                   Email Address *
                 </label>
                 <div className="relative">
                   <Mail className="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
+                    id="emp-email"
                     type="email"
+                    maxLength={254}
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="name@company.com"
+                    aria-invalid={Boolean(errors.email)}
                     className="w-full pl-9 pr-3 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
                   />
                 </div>
                 {errors.email && (
-                  <p className="text-xs text-rose-600 mt-1">{errors.email}</p>
+                  <p role="alert" className="text-xs text-rose-600 mt-1">
+                    {errors.email}
+                  </p>
                 )}
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1.5">
+                <label
+                  htmlFor="emp-department"
+                  className="block text-sm font-medium text-slate-700 mb-1.5"
+                >
                   Department *
                 </label>
                 <div className="relative">
                   <Building2 className="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                   <select
+                    id="emp-department"
                     value={department}
                     onChange={(e) => setDepartment(e.target.value)}
+                    aria-invalid={Boolean(errors.department)}
                     className="w-full pl-9 pr-3 py-2.5 text-sm rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
                   >
                     {DEPARTMENTS.map((dept) => (
@@ -241,48 +265,59 @@ export function EmployeeForm({
                   </select>
                 </div>
                 {errors.department && (
-                  <p className="text-xs text-rose-600 mt-1">
+                  <p role="alert" className="text-xs text-rose-600 mt-1">
                     {errors.department}
                   </p>
                 )}
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1.5">
+                <label
+                  htmlFor="emp-designation"
+                  className="block text-sm font-medium text-slate-700 mb-1.5"
+                >
                   Designation *
                 </label>
                 <div className="relative">
                   <Briefcase className="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
+                    id="emp-designation"
                     type="text"
+                    maxLength={50}
                     value={designation}
                     onChange={(e) => setDesignation(e.target.value)}
                     placeholder="e.g. Senior Software Engineer"
+                    aria-invalid={Boolean(errors.designation)}
                     className="w-full pl-9 pr-3 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
                   />
                 </div>
                 {errors.designation && (
-                  <p className="text-xs text-rose-600 mt-1">
+                  <p role="alert" className="text-xs text-rose-600 mt-1">
                     {errors.designation}
                   </p>
                 )}
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1.5">
+                <label
+                  htmlFor="emp-joiningDate"
+                  className="block text-sm font-medium text-slate-700 mb-1.5"
+                >
                   Joining Date *
                 </label>
                 <div className="relative">
                   <Calendar className="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
+                    id="emp-joiningDate"
                     type="date"
                     value={joiningDate}
                     onChange={(e) => setJoiningDate(e.target.value)}
+                    aria-invalid={Boolean(errors.joiningDate)}
                     className="w-full pl-9 pr-3 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
                   />
                 </div>
                 {errors.joiningDate && (
-                  <p className="text-xs text-rose-600 mt-1">
+                  <p role="alert" className="text-xs text-rose-600 mt-1">
                     {errors.joiningDate}
                   </p>
                 )}
@@ -296,69 +331,84 @@ export function EmployeeForm({
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1.5">
+                <label
+                  htmlFor="emp-basicSalary"
+                  className="block text-sm font-medium text-slate-700 mb-1.5"
+                >
                   Basic Salary (&#8377;) *
                 </label>
                 <div className="relative">
                   <IndianRupee className="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
+                    id="emp-basicSalary"
                     type="number"
                     min={1000}
                     max={5000000}
                     step="500"
                     value={basicSalary}
                     onChange={(e) => setBasicSalary(e.target.value)}
+                    aria-invalid={Boolean(errors.basicSalary)}
                     className="w-full pl-9 pr-3 py-2.5 text-sm font-mono rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
                   />
                 </div>
                 {errors.basicSalary && (
-                  <p className="text-xs text-rose-600 mt-1">
+                  <p role="alert" className="text-xs text-rose-600 mt-1">
                     {errors.basicSalary}
                   </p>
                 )}
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1.5">
+                <label
+                  htmlFor="emp-allowances"
+                  className="block text-sm font-medium text-slate-700 mb-1.5"
+                >
                   Allowances (&#8377;) *
                 </label>
                 <div className="relative">
                   <IndianRupee className="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
+                    id="emp-allowances"
                     type="number"
                     min={0}
                     max={1000000}
                     step="500"
                     value={allowances}
                     onChange={(e) => setAllowances(e.target.value)}
+                    aria-invalid={Boolean(errors.allowances)}
                     className="w-full pl-9 pr-3 py-2.5 text-sm font-mono rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
                   />
                 </div>
                 {errors.allowances && (
-                  <p className="text-xs text-rose-600 mt-1">
+                  <p role="alert" className="text-xs text-rose-600 mt-1">
                     {errors.allowances}
                   </p>
                 )}
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1.5">
+                <label
+                  htmlFor="emp-deductions"
+                  className="block text-sm font-medium text-slate-700 mb-1.5"
+                >
                   Deductions (&#8377;) *
                 </label>
                 <div className="relative">
                   <IndianRupee className="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
+                    id="emp-deductions"
                     type="number"
                     min={0}
                     max={1000000}
                     step="500"
                     value={deductions}
                     onChange={(e) => setDeductions(e.target.value)}
+                    aria-invalid={Boolean(errors.deductions)}
                     className="w-full pl-9 pr-3 py-2.5 text-sm font-mono rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
                   />
                 </div>
                 {errors.deductions && (
-                  <p className="text-xs text-rose-600 mt-1">
+                  <p role="alert" className="text-xs text-rose-600 mt-1">
                     {errors.deductions}
                   </p>
                 )}

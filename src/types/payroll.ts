@@ -84,3 +84,38 @@ export function getInitials(fullName: string): string {
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
   return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 }
+
+/**
+ * Neutralizes spreadsheet formula injection (CWE-1236) and escapes CSV quotes.
+ */
+export function sanitizeCsvCell(value: string | number): string {
+  const str = String(value);
+  const formulaPrefix = /^[=+\-@\t\r]/;
+  const neutralized = formulaPrefix.test(str) ? `'${str}` : str;
+  return `"${neutralized.replace(/"/g, '""')}"`;
+}
+
+/**
+ * Runtime type-guard for validating Employee records loaded from localStorage.
+ */
+export function isValidEmployee(item: unknown): item is Employee {
+  if (typeof item !== "object" || item === null) return false;
+  const rec = item as Record<string, unknown>;
+  return (
+    typeof rec.id === "number" &&
+    Number.isInteger(rec.id) &&
+    rec.id > 0 &&
+    typeof rec.fullName === "string" &&
+    rec.fullName.trim().length > 0 &&
+    typeof rec.email === "string" &&
+    typeof rec.department === "string" &&
+    typeof rec.designation === "string" &&
+    typeof rec.basicSalary === "number" &&
+    Number.isFinite(rec.basicSalary) &&
+    typeof rec.allowances === "number" &&
+    Number.isFinite(rec.allowances) &&
+    typeof rec.deductions === "number" &&
+    Number.isFinite(rec.deductions) &&
+    typeof rec.joiningDate === "string"
+  );
+}

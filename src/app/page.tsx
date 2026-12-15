@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   ArrowUpDown,
@@ -25,6 +25,7 @@ import {
   formatDate,
   formatINR,
   getInitials,
+  sanitizeCsvCell,
 } from "@/types/payroll";
 import { DepartmentBadge } from "@/components/DepartmentBadge";
 
@@ -44,6 +45,15 @@ export default function DirectoryPage() {
   const [employeeToDelete, setEmployeeToDelete] = useState<Employee | null>(
     null
   );
+
+  useEffect(() => {
+    if (!employeeToDelete) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setEmployeeToDelete(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [employeeToDelete]);
 
   const availableDepartments = useMemo(() => {
     const set = new Set<string>(DEPARTMENTS);
@@ -113,11 +123,11 @@ export default function DirectoryPage() {
     ];
     const rows = filteredEmployees.map((e, idx) => [
       idx + 1,
-      `"${e.fullName.replace(/"/g, '""')}"`,
-      `"${e.email}"`,
-      `"${e.department}"`,
-      `"${e.designation.replace(/"/g, '""')}"`,
-      e.joiningDate,
+      sanitizeCsvCell(e.fullName),
+      sanitizeCsvCell(e.email),
+      sanitizeCsvCell(e.department),
+      sanitizeCsvCell(e.designation),
+      sanitizeCsvCell(e.joiningDate),
       e.basicSalary.toFixed(2),
       e.allowances.toFixed(2),
       e.deductions.toFixed(2),
@@ -450,14 +460,22 @@ export default function DirectoryPage() {
 
       {/* Delete Confirmation Modal */}
       {employeeToDelete && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="delete-modal-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4"
+        >
           <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 space-y-4">
             <div className="flex items-center gap-3">
               <div className="h-10 w-10 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
                 <Trash2 className="h-5 w-5" />
               </div>
               <div>
-                <h3 className="text-base font-bold text-slate-900">
+                <h3
+                  id="delete-modal-title"
+                  className="text-base font-bold text-slate-900"
+                >
                   Remove Employee
                 </h3>
                 <p className="text-xs text-slate-500">

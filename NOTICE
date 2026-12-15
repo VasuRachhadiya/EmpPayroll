@@ -1,0 +1,23 @@
+EmpPayroll
+Copyright (c) EmpPayroll Contributors
+
+This product includes third-party open-source software and assets.
+See docs/compliance/THIRD_PARTY_LICENSES.md and docs/compliance/DEPENDENCY_INVENTORY.md
+for the complete list of packages and license terms.
+
+Selected Notices & Attributions:
+- Next.js, React, React DOM: MIT License
+- Tailwind CSS: MIT License
+- Lucide React (lucide-react): ISC License
+- caniuse-lite (transitive): CC-BY-4.0 License (https://creativecommons.org/licenses/by/4.0/)
+- sharp / @img/sharp-libvips-* (transitive optional image optimization binaries):
+  Apache-2.0 and LGPL-3.0-or-later
+- lightningcss (devDependency): MPL-2.0 License
+- graceful-fs (devDependency): BlueOak-1.0.0 License
+- Plus Jakarta Sans & JetBrains Mono fonts (loaded at build time via next/font/google):
+  SIL Open Font License 1.1 (OFL-1.1)
+- Legacy reference files in dotnet-legacy/wwwroot/lib/:
+  - Bootstrap: MIT License (Copyright 2011-2018 Twitter, Inc. / The Bootstrap Authors)
+  - jQuery: MIT License (Copyright JS Foundation and other contributors)
+  - jQuery Validation: MIT License (Copyright Jorn Zaefferer)
+  - jQuery Validation Unobtrusive: Apache-2.0 License (Copyright .NET Foundation)
